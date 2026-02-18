@@ -1,6 +1,6 @@
 package no.vigo.notification;
 
-import com.google.api.client.util.Base64;
+import java.util.Base64;
 import com.google.api.services.gmail.Gmail;
 import com.google.api.services.gmail.model.Message;
 import lombok.extern.slf4j.Slf4j;
@@ -21,7 +21,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.Properties;
 
-@Service
+//@Service
 @Slf4j
 public class MailingService {
 
@@ -92,7 +92,9 @@ public class MailingService {
         ByteArrayOutputStream buffer = new ByteArrayOutputStream();
         emailContent.writeTo(buffer);
         byte[] bytes = buffer.toByteArray();
-        String encodedEmail = Base64.encodeBase64URLSafeString(bytes);
+        String encodedEmail = Base64.getUrlEncoder()
+                .withoutPadding()
+                .encodeToString(bytes);
         Message message = new Message();
         message.setRaw(encodedEmail);
         return message;

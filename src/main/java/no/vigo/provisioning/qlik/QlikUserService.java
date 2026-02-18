@@ -21,6 +21,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -30,15 +31,15 @@ public class QlikUserService {
     private final JdbcTemplate jdbcTemplate;
     private final UserService userService;
     private final GroupService groupService;
-    private final MailingService mailingService;
+    //private final MailingService mailingService;
     private final TemplateService templateService;
     private final Props props;
 
-    public QlikUserService(JdbcTemplate jdbcTemplate, UserService userService, GroupService groupService, MailingService mailingService, TemplateService templateService, Props props) {
+    public QlikUserService(JdbcTemplate jdbcTemplate, UserService userService, GroupService groupService, TemplateService templateService, Props props) {
         this.jdbcTemplate = jdbcTemplate;
         this.userService = userService;
         this.groupService = groupService;
-        this.mailingService = mailingService;
+        //this.mailingService = mailingService;
         this.templateService = templateService;
         this.props = props;
     }
@@ -128,8 +129,8 @@ public class QlikUserService {
                     "qlik-email-template"
             );
 
-            String response = mailingService.send("Velkommen som Qlik bruker!", render, email);
-            log.info("Sending email response {}", response);
+//            String response = mailingService.send("Velkommen som Qlik bruker!", render, email);
+//            log.info("Sending email response {}", response);
         }
     }
 
@@ -210,7 +211,15 @@ public class QlikUserService {
 
     }
 
-    private final Supplier<Predicate<Group>> includeGroups = () -> group -> group.groupTypes.size() == 0 && !group.mailEnabled;
+    private static final Pattern MANAGED_GROUP_PATTERN =
+            Pattern.compile("^(\\d{1,2}_|(ACCQSV|ACCQSD|ACCNPD|ACCNPV)).*",
+                    Pattern.CASE_INSENSITIVE);
+
+    private final Supplier<Predicate<Group>> includeGroups =
+            () -> group -> group.groupTypes.size() == 0
+                    && !group.mailEnabled
+                    && group.displayName != null
+                    && MANAGED_GROUP_PATTERN.matcher(group.displayName).matches();
 
     private List<String> getHasGroups(QlikUser qLikUser) {
         List<Group> memberOf = userService.getMemberOf(qLikUser.getAzureADUPN())

@@ -20,7 +20,7 @@ import java.nio.file.Path;
 import java.security.GeneralSecurityException;
 
 @Slf4j
-@Configuration
+//@Configuration
 public class Config {
 
     @Bean
