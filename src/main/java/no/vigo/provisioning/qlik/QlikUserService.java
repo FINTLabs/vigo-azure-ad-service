@@ -8,14 +8,10 @@ import no.vigo.Props;
 import no.vigo.azure.ad.AzureUserResponse;
 import no.vigo.azure.ad.GroupService;
 import no.vigo.azure.ad.UserService;
-import no.vigo.notification.MailingService;
-import no.vigo.notification.TemplateService;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
-import org.springframework.web.util.UriUtils;
 
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -31,16 +27,12 @@ public class QlikUserService {
     private final JdbcTemplate jdbcTemplate;
     private final UserService userService;
     private final GroupService groupService;
-    //private final MailingService mailingService;
-    private final TemplateService templateService;
     private final Props props;
 
-    public QlikUserService(JdbcTemplate jdbcTemplate, UserService userService, GroupService groupService, TemplateService templateService, Props props) {
+    public QlikUserService(JdbcTemplate jdbcTemplate, UserService userService, GroupService groupService, Props props) {
         this.jdbcTemplate = jdbcTemplate;
         this.userService = userService;
         this.groupService = groupService;
-        //this.mailingService = mailingService;
-        this.templateService = templateService;
         this.props = props;
     }
 
@@ -113,25 +105,7 @@ public class QlikUserService {
     }
 
     public Invitation reInvite(String email) {
-        Invitation invite = userService.reInvite(email, props.getQlikRedirectUrl());
-        User user = userService.getUserIdByEmail(getUPNByEmail(email));
-        notify(user.givenName, email, invite.inviteRedeemUrl);
-
-        return invite;
-    }
-
-    private void notify(String firstName, String email, String inviteRedeemUrl) {
-        if (props.getQlikSendInvitation()) {
-            String render = templateService.render(
-                    firstName,
-                    inviteRedeemUrl,
-                    userService.getUserIdByEmail(props.getQlikUsersOwner()),
-                    "qlik-email-template"
-            );
-
-//            String response = mailingService.send("Velkommen som Qlik bruker!", render, email);
-//            log.info("Sending email response {}", response);
-        }
+        return userService.reInvite(email, props.getQlikRedirectUrl());
     }
 
     private Boolean shouldUserExist(QlikUser qLikUser) {
@@ -243,16 +217,6 @@ public class QlikUserService {
         user.department = qLikUser.getCountyNumber();
 
         return user;
-    }
-
-    private String getUPNByEmail(String email) {
-        return UriUtils.encode(
-                String.format(
-                        "%s#EXT#@vigoiks.onmicrosoft.com",
-                        email.replace("@", "_")
-                ),
-                StandardCharsets.UTF_8.toString()
-        );
     }
 }
 

@@ -4,7 +4,6 @@ FROM eclipse-temurin:21-jdk@sha256:e96f80a2a47215f3bab2927bbdae032cbd0bee7a402a5
 WORKDIR /app
 COPY gradlew build.gradle settings.gradle ./
 COPY gradle/ gradle/
-COPY libs/ libs/
 COPY src/ src/
 COPY --from=client /src/build/ src/main/resources/static/
 RUN sed -i 's/\r$//' gradlew && ./gradlew --no-daemon build

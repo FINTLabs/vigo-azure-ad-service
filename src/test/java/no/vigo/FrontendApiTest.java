@@ -4,7 +4,6 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.microsoft.graph.models.extensions.Invitation;
 import no.vigo.azure.ad.UserService;
-import no.vigo.provisioning.qlik.QlikUserService;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
@@ -25,6 +24,7 @@ import static org.mockito.Mockito.when;
         "fint.azure.client.secret=test-secret",
         "fint.azure.tenant=00000000-0000-0000-0000-000000000002",
         "fint.azure.qlik.users.owner=owner@example.test",
+        "fint.azure.qlik.redirect-url=https://qlik.example.test/",
         "fint.azure.qlik.synchronize-users=false",
         "management.health.db.enabled=false",
         "spring.datasource.url=jdbc:oracle:thin:@127.0.0.1:1/test"
@@ -36,9 +36,6 @@ class FrontendApiTest {
 
     @MockitoBean
     UserService userService;
-
-    @MockitoBean
-    QlikUserService qlikUserService;
 
     @Test
     void servesGraphUsersAsJsonForTheFrontend() throws Exception {
@@ -60,7 +57,7 @@ class FrontendApiTest {
 
     @Test
     void acceptsTheFrontendInvitationRequest() throws Exception {
-        when(qlikUserService.reInvite("user@example.test")).thenReturn(new Invitation());
+        when(userService.reInvite("user@example.test", "https://qlik.example.test/")).thenReturn(new Invitation());
 
         HttpRequest request = HttpRequest.newBuilder(endpoint("/api/qlik/user/invite/user@example.test"))
                 .header("Content-Type", "application/json")

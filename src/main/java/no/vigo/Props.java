@@ -31,9 +31,6 @@ public class Props {
     @Value("${fint.azure.qlik.redirect-url:https://qlik.vigoiks.no/}")
     private String qlikRedirectUrl;
 
-    @Value("${fint.azure.qlik.send-invitation:false}")
-    private Boolean qlikSendInvitation;
-
     @Value("${fint.azure.qlik.synchronize-users:false}")
     private Boolean qlikSyncronizeUsers;
 
