@@ -1,5 +1,5 @@
 plugins {
-    id 'org.springframework.boot' version '2.2.13.RELEASE'
+    id 'org.springframework.boot' version '4.0.10'
     id 'io.spring.dependency-management' version '1.1.7'
     id 'java'
     id 'groovy'
@@ -7,7 +7,19 @@ plugins {
 
 group = 'no.fint'
 version = '0.0.1-SNAPSHOT'
-sourceCompatibility = '1.8'
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+tasks.named('jar') {
+    enabled = false
+}
 
 configurations {
     compileOnly {
@@ -21,7 +33,7 @@ repositories {
 
 dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
-    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
     implementation 'org.springframework.boot:spring-boot-starter-webflux'
     implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
     implementation 'org.springframework.boot:spring-boot-starter-mail'
@@ -30,15 +42,15 @@ dependencies {
     implementation 'org.springframework:spring-aspects'
 
     implementation files('libs/ojdbc8.jar')
-    implementation 'com.sun.mail:javax.mail:1.6.2'
 
     implementation 'com.microsoft.graph:microsoft-graph:2.10.0'
     implementation 'com.microsoft.graph:microsoft-graph-auth:0.3.0'
+    implementation 'com.google.code.gson:gson'
 
     //implementation 'no.rogfk:jwt-spring-boot:0.0.14'
 
     implementation 'com.google.api-client:google-api-client:2.9.3'
-    implementation 'com.google.apis:google-api-services-gmail:v1-rev20200110-1.30.8'
+    implementation 'com.google.apis:google-api-services-gmail:v1-rev20261201-2.9.3'
     implementation 'com.google.auth:google-auth-library-oauth2-http:1.58.0'
 
     compileOnly 'org.projectlombok:lombok'
@@ -50,7 +62,7 @@ dependencies {
     }
     testImplementation 'io.projectreactor:reactor-test'
 
-    testImplementation 'org.spockframework:spock-spring:2.5-groovy-2.5'
-    testImplementation 'org.spockframework:spock-core:2.5-groovy-2.5'
-    testImplementation 'cglib:cglib-nodep:3.3.0'
+    testImplementation 'org.spockframework:spock-core:2.5-groovy-5.0'
+    testImplementation 'net.bytebuddy:byte-buddy'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
