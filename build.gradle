@@ -4,6 +4,7 @@ buildscript {
             add('classpath', 'org.apache.commons:commons-lang3:3.22.0') {
                 because 'Spring Boot buildpack tooling pulls in Commons Lang below the fix for CVE-2025-48924'
             }
+            add('classpath', 'commons-codec:commons-codec:1.23.0')
         }
     }
 }
@@ -17,6 +18,11 @@ plugins {
 
 group = 'no.fint'
 version = '0.0.1-SNAPSHOT'
+
+ext['commons-codec.version'] = '1.23.0'
+ext['logback.version'] = '1.6.8'
+ext['tomcat.version'] = '11.0.30'
+
 java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(21)
@@ -57,15 +63,16 @@ dependencies {
     //implementation 'no.rogfk:jwt-spring-boot:0.0.14'
 
     constraints {
-        implementation('com.google.guava:guava:33.7.2-jre') {
-            because 'Microsoft Graph SDK 2.x requests an older Guava version'
+        implementation('com.google.guava:guava:33.8.0-jre') {
+            because 'Guava 33.8.0 mitigates CVE-2026-118042'
         }
-        implementation('com.squareup.okhttp3:okhttp:4.12.0') {
+        implementation('com.squareup.okhttp3:okhttp:5.5.1') {
             because 'Microsoft Graph SDK 2.x requests vulnerable versions of OkHttp and Okio'
         }
         implementation('org.json:json:20260814') {
             because 'Microsoft Graph Auth requests a vulnerable JSON-java version through Apache Oltu'
         }
+        testRuntimeOnly 'org.objenesis:objenesis:3.6'
     }
 
     compileOnly 'org.projectlombok:lombok'
@@ -74,6 +81,7 @@ dependencies {
 
     testImplementation('org.springframework.boot:spring-boot-starter-test') {
         exclude group: 'org.junit.vintage', module: 'junit-vintage-engine'
+        exclude group: 'org.skyscreamer', module: 'jsonassert'
     }
 
     testImplementation 'org.spockframework:spock-core:2.5-groovy-5.0'
