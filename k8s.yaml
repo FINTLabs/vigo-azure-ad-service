@@ -6,14 +6,6 @@ metadata:
 spec:
   itemPath: "vaults/aks-api-vault/items/vigo-azure-ad-service"
 ---
-apiVersion: onepassword.com/v1
-kind: OnePasswordItem
-metadata:
-  name: google-gmail-serviceaccount
-  labels:
-spec:
-  itemPath: "vaults/aks-api-vault/items/google-gmail-serviceaccount"
----
 apiVersion: v1
 kind: Service
 metadata:
@@ -50,17 +42,10 @@ spec:
       labels:
         io.kompose.service: vigo-azure-ad-service
     spec:
-      volumes:
-        - name: credentials
-          secret:
-            secretName: google-gmail-serviceaccount
       containers:
         - name: vigo-azure-ad-service
           imagePullPolicy: Always
           image: fintlabsacr.azurecr.io/vigo-azure-ad-service:dummy
-          volumeMounts:
-            - mountPath: /credentials
-              name: credentials
           ports:
             - containerPort: 8080
           readinessProbe:
@@ -81,14 +66,10 @@ spec:
                 name: vigo-azure-ad-service
           env:
             - {name: JAVA_TOOL_OPTIONS, value: '-XX:+ExitOnOutOfMemoryError -XX:+UseG1GC -Xmx2G -verbose:gc'}
-            - name: fint.invite.mail.serviceaccount
-              value: '/credentials/serviceaccount.json'
             - name: fint.azure.qlik.allowed-domains
               value: ofk.no,afk.no,bfk.no,vestfoldfylke.no,telemarkfylke.no,rogfk.no,trondelagfylke.no,agderfk.no,viken.no,oslo.kommune.no,mrfylke.no,nfk.no,tffk.no,tromsfylke.no,ffk.no,vlfk.no,vtfk.no,innlandetfylke.no,.vgs.no,osloskolen.no,ist.com
             - name: fint.azure.qlik.users.owner
               value: vigo_azure_manager@vigoiks.no
-            - name: fint.azure.qlik.send-invitation
-              value: "true"
             - name: fint.azure.qlik.synchronize-users
               value: "true"
             - name: fint.azure.qlik.dry-run
