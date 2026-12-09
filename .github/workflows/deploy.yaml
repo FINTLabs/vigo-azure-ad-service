@@ -39,7 +39,7 @@ jobs:
           kubelogin-version: 'v0.0.26'
 
       - name: Set the target Api cluster.
-        uses: azure/aks-set-context@v3
+        uses: azure/aks-set-context@v5
         with:
           cluster-name: ${{ env.API_CLUSTER_NAME }}
           resource-group: ${{ env.API_CLUSTER_RESOURCE_GROUP }}
