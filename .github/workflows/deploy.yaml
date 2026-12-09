@@ -30,7 +30,7 @@ jobs:
           docker build . -t ${{ env.REGISTRY_NAME }}.azurecr.io/${{ env.APP_NAME }}:${{ github.sha }}
           docker push ${{ env.REGISTRY_NAME }}.azurecr.io/${{ env.APP_NAME }}:${{ github.sha }}
 
-      - uses: azure/login@v1
+      - uses: azure/login@v3
         with:
           creds: '${{ secrets.AKS_API_FINT_GITHUB }}'
 
