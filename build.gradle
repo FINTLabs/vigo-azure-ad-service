@@ -54,7 +54,7 @@ dependencies {
     implementation 'org.springframework.retry:spring-retry:2.0.13'
     implementation 'org.springframework:spring-aspects'
 
-    runtimeOnly 'com.oracle.database.jdbc:ojdbc8:19.33.0.0'
+    runtimeOnly 'com.oracle.database.jdbc:ojdbc8:23.26.4.0.0'
 
     implementation 'com.microsoft.graph:microsoft-graph:2.10.0'
     implementation 'com.microsoft.graph:microsoft-graph-auth:0.3.0'
